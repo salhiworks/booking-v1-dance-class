@@ -1,0 +1,225 @@
+import { useEffect, useState } from 'react';
+import { Save } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import type { BusinessSettings } from '../../lib/types';
+import { PageHeader, Card } from '../ui';
+
+type Draft = Partial<BusinessSettings> & {
+  business_name: string;
+  business_email: string;
+  business_phone: string;
+  business_address: string;
+  slot_interval_minutes: number;
+  booking_notice_hours: number;
+};
+
+const empty: Draft = {
+  business_name: '',
+  business_email: '',
+  business_phone: '',
+  business_address: '',
+  slot_interval_minutes: 30,
+  booking_notice_hours: 2,
+};
+
+export default function SettingsPage() {
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [existingId, setExistingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const { data } = await supabase
+        .from('business_settings')
+        .select('*')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (cancelled) return;
+      if (data) {
+        const s = data as BusinessSettings;
+        setExistingId(s.id);
+        setDraft({
+          business_name: s.business_name ?? '',
+          business_email: s.business_email ?? '',
+          business_phone: s.business_phone ?? '',
+          business_address: s.business_address ?? '',
+          slot_interval_minutes: s.slot_interval_minutes ?? 30,
+          booking_notice_hours: s.booking_notice_hours ?? 2,
+        });
+      }
+      setLoading(false);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setFeedback(null);
+    const payload = {
+      business_name: draft.business_name.trim(),
+      business_email: draft.business_email.trim(),
+      business_phone: draft.business_phone.trim(),
+      business_address: draft.business_address.trim(),
+      slot_interval_minutes: Math.max(5, Math.floor(draft.slot_interval_minutes || 30)),
+      booking_notice_hours: Math.max(0, Math.floor(draft.booking_notice_hours || 0)),
+    };
+    try {
+      if (existingId) {
+        const { error } = await supabase
+          .from('business_settings')
+          .update(payload)
+          .eq('id', existingId);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase
+          .from('business_settings')
+          .insert(payload)
+          .select('id')
+          .single();
+        if (error) throw error;
+        if (data) setExistingId(data.id as string);
+      }
+      setFeedback('Studio settings saved.');
+    } catch (err: any) {
+      setFeedback(err?.message ?? 'Save failed.');
+    } finally {
+      setSaving(false);
+      setTimeout(() => setFeedback(null), 2500);
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Settings"
+        title="Studio settings"
+        description="Your studio's identity, contact information, and the rhythm of your booking calendar."
+        actions={
+          <button type="submit" form="settings-form" disabled={saving} className="btn-primary">
+            <Save size={14} /> {saving ? 'Saving…' : 'Save changes'}
+          </button>
+        }
+      />
+
+      {feedback && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {feedback}
+        </div>
+      )}
+
+      <form id="settings-form" onSubmit={save} className="grid gap-6 lg:grid-cols-2">
+        <Card className="p-6">
+          <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Identity</div>
+          <h3 className="mt-2 font-display text-xl text-ink-900">Studio profile</h3>
+          <p className="mt-1 text-sm text-ink-500">
+            Shown across the public website, footer, and reservation confirmations.
+          </p>
+
+          <div className="mt-6 space-y-4">
+            <div>
+              <label className="label-field">Studio name</label>
+              <input
+                className="input-field"
+                value={draft.business_name}
+                onChange={(e) => setDraft({ ...draft, business_name: e.target.value })}
+                placeholder="Lumière Dance Studio"
+                disabled={loading}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label-field">Studio email</label>
+                <input
+                  type="email"
+                  className="input-field"
+                  value={draft.business_email}
+                  onChange={(e) => setDraft({ ...draft, business_email: e.target.value })}
+                  placeholder="hello@lumiere-dance.com"
+                  disabled={loading}
+                />
+              </div>
+              <div>
+                <label className="label-field">Studio phone</label>
+                <input
+                  className="input-field"
+                  value={draft.business_phone}
+                  onChange={(e) => setDraft({ ...draft, business_phone: e.target.value })}
+                  placeholder="(415) 555-0124"
+                  disabled={loading}
+                />
+              </div>
+            </div>
+            <div>
+              <label className="label-field">Studio address</label>
+              <textarea
+                rows={2}
+                className="input-field min-h-[80px]"
+                value={draft.business_address}
+                onChange={(e) => setDraft({ ...draft, business_address: e.target.value })}
+                placeholder="210 Linden Street, Studio 4, San Francisco"
+                disabled={loading}
+              />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Booking</div>
+          <h3 className="mt-2 font-display text-xl text-ink-900">Booking rhythm</h3>
+          <p className="mt-1 text-sm text-ink-500">
+            These rules shape how time slots are generated on the public booking page.
+          </p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label-field">Slot interval (minutes)</label>
+              <input
+                type="number"
+                min={5}
+                step={5}
+                className="input-field"
+                value={draft.slot_interval_minutes}
+                onChange={(e) =>
+                  setDraft({ ...draft, slot_interval_minutes: Number(e.target.value) || 0 })
+                }
+                disabled={loading}
+              />
+              <p className="mt-2 text-xs text-ink-500">
+                How densely slots appear. 30 means a new slot every half hour.
+              </p>
+            </div>
+            <div>
+              <label className="label-field">Booking notice (hours)</label>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                className="input-field"
+                value={draft.booking_notice_hours}
+                onChange={(e) =>
+                  setDraft({ ...draft, booking_notice_hours: Number(e.target.value) || 0 })
+                }
+                disabled={loading}
+              />
+              <p className="mt-2 text-xs text-ink-500">
+                Minimum lead time required before a class can be reserved.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-2xl bg-cream-100 p-4 text-xs text-ink-600">
+            Adjusting these values changes booking availability immediately for the public site.
+          </div>
+        </Card>
+      </form>
+    </div>
+  );
+}
