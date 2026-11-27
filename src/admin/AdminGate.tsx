@@ -58,17 +58,21 @@ export default function AdminGate() {
       }
     })();
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      if (cancelled) return;
-      setSession(newSession);
-      if (event === 'SIGNED_OUT') {
-        setState('unauthenticated');
-        return;
-      }
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-        const next = await checkAdminAccess();
-        if (!cancelled) setState(next);
-      }
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // Supabase: never await another Supabase call inside this callback (it can
+      // deadlock the client, e.g. "Verifying access" forever). Run it right after.
+      setTimeout(async () => {
+        if (cancelled) return;
+        setSession(newSession);
+        if (event === 'SIGNED_OUT') {
+          setState('unauthenticated');
+          return;
+        }
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+          const next = await checkAdminAccess();
+          if (!cancelled) setState(next);
+        }
+      }, 0);
     });
 
     return () => {
