@@ -12,13 +12,16 @@ import { useStudioSettings } from '../hooks/useStudioSettings';
 export default function PublicSite() {
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
-  const { settings } = useStudioSettings();
+  const [servicesFailed, setServicesFailed] = useState(false);
+  const [servicesReload, setServicesReload] = useState(0);
+  const { settings, row: settingsRow, failed: settingsFailed, reload: reloadSettings } = useStudioSettings();
   const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
   const bookingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      setServicesFailed(false);
       const { data, error } = await supabase
         .from('services')
         .select('*')
@@ -26,13 +29,14 @@ export default function PublicSite() {
         .order('price', { ascending: true });
       if (cancelled) return;
       if (!error && data) setServices(data as Service[]);
+      if (error) setServicesFailed(true);
       setLoadingServices(false);
     }
     load();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [servicesReload]);
 
   function scrollTo(id: string) {
     const el = document.getElementById(id);
@@ -55,6 +59,12 @@ export default function PublicSite() {
           <BookingSection
             services={services}
             settings={settings}
+            settingsRow={settingsRow}
+            loadError={servicesFailed || settingsFailed}
+            onRetryLoad={() => {
+              setServicesReload((n) => n + 1);
+              reloadSettings();
+            }}
             preselectedServiceId={preselectedServiceId}
             onConsumed={() => setPreselectedServiceId(null)}
           />

@@ -14,11 +14,15 @@ import { supabase } from '../../lib/supabase';
 import type { Appointment, Service } from '../../lib/types';
 import { combineDateAndTime } from '../../lib/availability';
 import { PageHeader, Card, Empty } from '../ui';
+import { useStudioSettings } from '../../hooks/useStudioSettings';
+import { businessNow, resolveTimeZone } from '../../lib/businessTime';
 
 export default function Overview() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const { row: settingsRow } = useStudioSettings();
+  const timeZone = resolveTimeZone(settingsRow);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +42,8 @@ export default function Overview() {
     };
   }, []);
 
-  const now = new Date();
+  // The business's clock (device clock only if the stored time zone is invalid).
+  const now = timeZone ? businessNow(timeZone) : new Date();
   const today = startOfDay(now);
 
   const stats = useMemo(() => {

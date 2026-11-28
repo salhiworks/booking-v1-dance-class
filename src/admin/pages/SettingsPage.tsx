@@ -3,6 +3,7 @@ import { Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
 import { PageHeader, Card } from '../ui';
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../lib/businessTime';
 
 type Draft = Partial<BusinessSettings> & {
   business_name: string;
@@ -21,7 +22,7 @@ const empty: Draft = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
-  time_zone: '',
+  time_zone: DEFAULT_TIME_ZONE,
 };
 
 export default function SettingsPage() {
@@ -51,7 +52,7 @@ export default function SettingsPage() {
           business_address: s.business_address ?? '',
           slot_interval_minutes: s.slot_interval_minutes ?? 30,
           booking_notice_hours: s.booking_notice_hours ?? 2,
-          time_zone: s.time_zone ?? '',
+          time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
         });
       }
       setLoading(false);
@@ -73,7 +74,7 @@ export default function SettingsPage() {
       business_address: draft.business_address.trim(),
       slot_interval_minutes: Math.max(5, Math.floor(draft.slot_interval_minutes || 30)),
       booking_notice_hours: Math.max(0, Math.floor(draft.booking_notice_hours || 0)),
-      time_zone: draft.time_zone.trim() || 'America/New_York',
+      time_zone: draft.time_zone,
     };
     try {
       if (existingId) {
@@ -219,16 +220,20 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="label-field">Time Zone</label>
-              <input
-                type="text"
+              <select
                 className="input-field"
-                placeholder="America/New_York"
                 value={draft.time_zone}
                 onChange={(e) => setDraft({ ...draft, time_zone: e.target.value })}
                 disabled={loading}
-              />
+              >
+                {timeZoneOptions(draft.time_zone).map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
               <p className="mt-2 text-xs text-ink-500">
-                IANA time zone, e.g. America/New_York
+                Bookings, availability and booking notice use this time zone.
               </p>
             </div>
           </div>

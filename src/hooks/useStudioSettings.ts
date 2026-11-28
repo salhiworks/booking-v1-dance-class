@@ -16,10 +16,15 @@ const fallback: BusinessSettings = {
 export function useStudioSettings() {
   const [settings, setSettings] = useState<BusinessSettings>(fallback);
   const [loading, setLoading] = useState(true);
+  // The real settings row (null = none) and whether loading it failed.
+  const [row, setRow] = useState<BusinessSettings | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      setFailed(false);
       try {
         const { data, error } = await supabase
           .from('business_settings')
@@ -28,11 +33,14 @@ export function useStudioSettings() {
           .limit(1)
           .maybeSingle();
         if (cancelled) return;
+        if (error) setFailed(true);
+        else setRow((data as BusinessSettings | null) ?? null);
         if (!error && data) {
           setSettings({ ...fallback, ...data });
         }
       } catch {
         // keep fallback
+        if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -41,7 +49,7 @@ export function useStudioSettings() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
-  return { settings, loading };
+  return { settings, loading, row, failed, reload: () => setReloadKey((k) => k + 1) };
 }
