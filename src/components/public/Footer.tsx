@@ -44,7 +44,7 @@ export default function Footer({ settings }: Props) {
                 <Mail size={14} /> {settings.business_email}
               </a>
               <a
-                href={`tel:${settings.business_phone.replace(/\s/g, '')}`}
+                href={`tel:${(settings.business_phone ?? '').replace(/\s/g, '')}`}
                 className="btn-outline-light !py-2.5 !px-4 text-xs"
               >
                 <Phone size={14} /> {settings.business_phone}
