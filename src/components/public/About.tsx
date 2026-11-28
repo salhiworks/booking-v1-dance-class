@@ -29,7 +29,7 @@ export default function About({ settings }: Props) {
     <section id="studio" className="relative py-24 sm:py-32">
       <div className="absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-cream-100/80 to-transparent" />
       <div className="container-page">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <div className="relative">
               <div className="absolute -inset-4 -z-10 rounded-[40px] bg-gradient-to-tr from-plum-100 via-rose-100 to-gold-100 blur-2xl" />
@@ -83,7 +83,7 @@ export default function About({ settings }: Props) {
               preparing for their next milestone.
             </p>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {principles.map(({ icon: Icon, title, body }) => (
                 <div
                   key={title}

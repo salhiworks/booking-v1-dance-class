@@ -61,7 +61,7 @@ export default function BlockedDatesPage() {
         description="Close the studio for holidays, retreats, or maintenance days. Blocked dates are excluded from booking."
       />
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <form onSubmit={addBlocked} className="p-6">
             <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">

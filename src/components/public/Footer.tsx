@@ -17,7 +17,7 @@ export default function Footer({ settings }: Props) {
         }}
       />
       <div className="container-page relative py-20">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="flex items-center gap-3">
               <Logo tone="light" />

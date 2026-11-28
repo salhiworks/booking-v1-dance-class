@@ -290,7 +290,7 @@ function ServiceGroup({
         </div>
         <div className="text-xs text-ink-500">{services.length}</div>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {services.map((s) => {
           const visual = getServiceImage(s.name);
           return (

@@ -224,7 +224,7 @@ export default function Appointments() {
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Info label="Date" value={active.appointment_date} />
               <Info
                 label="Time"

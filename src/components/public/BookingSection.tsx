@@ -245,7 +245,7 @@ export default function BookingSection({
     <section id="booking" className="relative py-24 sm:py-32">
       <div className="absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-plum-50/80 via-cream-50 to-transparent" />
       <div className="container-page">
-        <div className="grid items-start gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
           <aside className="lg:sticky lg:top-28 lg:col-span-4">
             <div className="overflow-hidden rounded-[28px] border border-ink-100 bg-white shadow-soft">
               <div className="relative h-48 w-full overflow-hidden">
@@ -409,7 +409,7 @@ function ServicePicker({
     );
   }
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {services.map((service) => {
         const visual = getServiceImage(service.name);
         return (
@@ -540,7 +540,7 @@ function DateTimePicker({
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
             <div className="mb-4 flex items-center justify-between">
@@ -689,7 +689,7 @@ function DetailsForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft lg:grid-cols-5 lg:gap-8 lg:p-8"
+      className="grid grid-cols-1 gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft lg:grid-cols-5 lg:gap-8 lg:p-8"
     >
       <div className="lg:col-span-3 lg:order-1">
         <div className="flex items-center justify-between">
@@ -703,7 +703,7 @@ function DetailsForm({
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label-field">
               <User size={11} className="mb-0.5 mr-1 inline" /> Full name
@@ -833,14 +833,14 @@ function SuccessScreen({
           <h3 className="mt-4 font-display text-4xl leading-tight">
             See you on the floor, {confirmation.fullName.split(' ')[0]}.
           </h3>
-          <p className="mt-3 max-w-xl text-cream-100/85">
+          <p className="mt-3 max-w-xl text-cream-100/85 [overflow-wrap:anywhere]">
             Your spot is pending confirmation from our front desk. We'll send a final
             confirmation to {confirmation.email} within a few hours.
           </p>
         </div>
       </div>
 
-      <div className="grid gap-6 p-8 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 p-8 sm:grid-cols-2">
         <div>
           <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Class</div>
           <div className="mt-1 font-display text-xl text-ink-900">{confirmation.serviceName}</div>
@@ -856,7 +856,7 @@ function SuccessScreen({
         </div>
         <div>
           <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Email</div>
-          <div className="mt-1 text-ink-800">{confirmation.email}</div>
+          <div className="mt-1 text-ink-800 [overflow-wrap:anywhere]">{confirmation.email}</div>
         </div>
         <div>
           <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Phone</div>

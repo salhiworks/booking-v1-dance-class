@@ -19,7 +19,7 @@ export default function Hero({ settings, onBook }: Props) {
       </div>
 
       <div className="container-page">
-        <div className="grid items-end gap-10 pb-12 sm:pb-16 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-end gap-10 pb-12 sm:pb-16 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3 animate-fade-in">
               <span className="eyebrow">

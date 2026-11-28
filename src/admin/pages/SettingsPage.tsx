@@ -120,7 +120,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      <form id="settings-form" onSubmit={save} className="grid gap-6 lg:grid-cols-2">
+      <form id="settings-form" onSubmit={save} className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <div className="text-[10px] uppercase tracking-[0.32em] text-ink-500">Identity</div>
           <h3 className="mt-2 font-display text-xl text-ink-900">Studio profile</h3>
@@ -183,7 +183,7 @@ export default function SettingsPage() {
             These rules shape how time slots are generated on the public booking page.
           </p>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="label-field">Slot interval (minutes)</label>
               <input

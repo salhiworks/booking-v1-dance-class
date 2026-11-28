@@ -86,7 +86,7 @@ export default function Overview() {
         description="A live look at reservations, classes, and what's coming up next on the studio calendar."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Metric
           icon={<CalendarCheck2 size={16} />}
           tone="plum"
@@ -117,7 +117,7 @@ export default function Overview() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
             <div>
@@ -211,7 +211,7 @@ export default function Overview() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="grid items-center gap-4 p-6 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-center gap-4 p-6 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.32em] text-plum-700">
               <Sparkles size={12} /> Studio tip
