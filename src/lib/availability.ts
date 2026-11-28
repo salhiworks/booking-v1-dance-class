@@ -7,7 +7,6 @@ import {
   startOfDay,
 } from 'date-fns';
 import type {
-  Appointment,
   BlockedDate,
   BusinessHour,
   BusinessSettings,
@@ -46,19 +45,19 @@ export function parseTime(dateStr: string, timeStr: string): Date | null {
 
 /**
  * Build the list of available time slots for a service on a specific date
- * based on business hours, blocked dates, existing appointments, slot interval,
- * and minimum booking notice.
+ * based on business hours, blocked dates, slot interval, and minimum booking
+ * notice. Group classes: several students may request the same class, so
+ * existing requests never remove a class time (the database checks each one).
  */
 export function generateAvailableSlots(params: {
   date: Date;
   service: Service;
   hours: BusinessHour[];
   blockedDates: BlockedDate[];
-  appointments: Appointment[];
   settings: BusinessSettings;
   now?: Date;
 }): TimeSlot[] {
-  const { date, service, hours, blockedDates, appointments, settings } = params;
+  const { date, service, hours, blockedDates, settings } = params;
   const now = params.now ?? new Date();
 
   const dateStr = toDateString(date);
@@ -84,11 +83,6 @@ export function generateAvailableSlots(params: {
   const interval = Math.max(5, settings.slot_interval_minutes || 30);
   const duration = Math.max(5, service.duration_minutes || 30);
 
-  // Filter relevant appointments for this date that aren't cancelled
-  const dayAppointments = appointments.filter(
-    (a) => a.appointment_date === dateStr && a.status !== 'cancelled',
-  );
-
   const slots: TimeSlot[] = [];
   let cursor = open;
   while (true) {
@@ -105,21 +99,11 @@ export function generateAvailableSlots(params: {
       continue;
     }
 
-    // Overlap check
-    const overlaps = dayAppointments.some((a) => {
-      const existingStart = parseTime(a.appointment_date, a.start_time);
-      const existingEnd = parseTime(a.appointment_date, a.end_time);
-      if (!existingStart || !existingEnd) return false;
-      return cursor < existingEnd && slotEnd > existingStart;
+    slots.push({
+      start: cursor,
+      end: slotEnd,
+      label: formatTimeLabel(cursor),
     });
-
-    if (!overlaps) {
-      slots.push({
-        start: cursor,
-        end: slotEnd,
-        label: formatTimeLabel(cursor),
-      });
-    }
 
     cursor = addMinutes(cursor, interval);
   }

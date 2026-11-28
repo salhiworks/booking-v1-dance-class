@@ -17,6 +17,7 @@ export default function Appointments() {
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<Appointment | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   useEffect(() => {
     void refresh();
@@ -50,6 +51,7 @@ export default function Appointments() {
 
   async function updateStatus(id: string, status: AppointmentStatus) {
     setUpdating(true);
+    setUpdateError(null);
     const { error } = await supabase
       .from('appointments')
       .update({ status })
@@ -59,6 +61,13 @@ export default function Appointments() {
         prev.map((a) => (a.id === id ? { ...a, status } : a)),
       );
       setActive((prev) => (prev && prev.id === id ? { ...prev, status } : prev));
+    } else {
+      // The previous status stays in place.
+      setUpdateError(
+        error.code === '23P01'
+          ? 'This time overlaps another booking.'
+          : error.message || 'Could not update this reservation. Please try again.',
+      );
     }
     setUpdating(false);
   }
@@ -192,7 +201,12 @@ export default function Appointments() {
       </Card>
 
       {active && (
-        <Drawer onClose={() => setActive(null)}>
+        <Drawer
+          onClose={() => {
+            setActive(null);
+            setUpdateError(null);
+          }}
+        >
           <div className="space-y-6">
             <div className="flex items-start justify-between">
               <div>
@@ -252,6 +266,11 @@ export default function Appointments() {
                   );
                 })}
               </div>
+              {updateError && (
+                <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+                  {updateError}
+                </div>
+              )}
             </div>
           </div>
         </Drawer>

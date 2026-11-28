@@ -2,12 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   addDays,
   addMonths,
-  endOfMonth,
   format,
   isBefore,
   isSameDay,
   isSameMonth,
-  isToday,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -28,7 +26,6 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type {
-  Appointment,
   BlockedDate,
   BusinessHour,
   BusinessSettings,
@@ -40,6 +37,7 @@ import {
   toDateString,
   toTimeString,
 } from '../../lib/availability';
+import { businessNow } from '../../lib/businessTime';
 import { getServiceImage, studioImages } from '../../lib/imagery';
 import { formatCurrency, formatDuration } from '../../lib/format';
 
@@ -52,7 +50,7 @@ type Props = {
 
 type Step = 1 | 2 | 3 | 4;
 
-const stepLabels = ['Choose a class', 'Pick a time', 'Your details', 'Confirmed'];
+const stepLabels = ['Choose a class', 'Pick a time', 'Your details', 'Requested'];
 
 export default function BookingSection({
   services,
@@ -62,7 +60,9 @@ export default function BookingSection({
 }: Props) {
   const [step, setStep] = useState<Step>(1);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
-  const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(new Date()));
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
+    startOfMonth(businessNow(settings.time_zone)),
+  );
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', notes: '' });
@@ -81,7 +81,6 @@ export default function BookingSection({
 
   const [hours, setHours] = useState<BusinessHour[]>([]);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
 
   const selectedService = useMemo(
     () => services.find((s) => s.id === selectedServiceId) ?? null,
@@ -114,27 +113,8 @@ export default function BookingSection({
     };
   }, []);
 
-  // Load appointments for the active month (admins allow public access only via insert,
-  // but a public select policy may exist for availability — degrade gracefully if not)
-  useEffect(() => {
-    let cancelled = false;
-    async function loadAppointments() {
-      const start = startOfMonth(calendarMonth);
-      const end = endOfMonth(calendarMonth);
-      const { data, error } = await supabase
-        .from('appointments')
-        .select('id, service_id, appointment_date, start_time, end_time, status, full_name, email, phone, notes, created_at')
-        .gte('appointment_date', toDateString(start))
-        .lte('appointment_date', toDateString(end));
-      if (cancelled) return;
-      if (!error && data) setAppointments(data as Appointment[]);
-      else setAppointments([]);
-    }
-    loadAppointments();
-    return () => {
-      cancelled = true;
-    };
-  }, [calendarMonth]);
+  // Group classes: several students may request the same class, so existing
+  // requests never remove a class time. Visitors cannot read bookings at all.
 
   const availableSlots = useMemo(() => {
     if (!selectedService || !selectedDate) return [];
@@ -143,10 +123,10 @@ export default function BookingSection({
       service: selectedService,
       hours,
       blockedDates: blocked,
-      appointments,
       settings,
+      now: businessNow(settings.time_zone),
     });
-  }, [selectedService, selectedDate, hours, blocked, appointments, settings]);
+  }, [selectedService, selectedDate, hours, blocked, settings]);
 
   function reset() {
     setStep(1);
@@ -172,6 +152,7 @@ export default function BookingSection({
 
   function selectSlot(slot: TimeSlot) {
     setSelectedSlot(slot);
+    setError(null);
     setStep(3);
   }
 
@@ -200,7 +181,16 @@ export default function BookingSection({
         notes: form.notes.trim() || null,
       };
       const { error: insertError } = await supabase.from('appointments').insert(payload);
-      if (insertError) throw insertError;
+      if (insertError) {
+        if (insertError.code === '23P01') {
+          setError(insertError.message || 'That time was just booked. Please choose another time.');
+          setSelectedSlot(null);
+          setStep(2);
+          return;
+        }
+        setError(insertError.message || 'Something went wrong, please try again.');
+        return;
+      }
 
       setConfirmation({
         serviceName: selectedService.name,
@@ -297,6 +287,8 @@ export default function BookingSection({
                   selectedSlot={selectedSlot}
                   onSelectSlot={selectSlot}
                   onBack={() => setStep(1)}
+                  timeZone={settings.time_zone}
+                  notice={error}
                 />
               )}
               {step === 3 && selectedService && selectedDate && selectedSlot && (
@@ -424,6 +416,8 @@ function DateTimePicker({
   selectedSlot,
   onSelectSlot,
   onBack,
+  timeZone,
+  notice,
 }: {
   service: Service;
   hours: BusinessHour[];
@@ -436,10 +430,12 @@ function DateTimePicker({
   selectedSlot: TimeSlot | null;
   onSelectSlot: (s: TimeSlot) => void;
   onBack: () => void;
+  timeZone?: string;
+  notice?: string | null;
 }) {
   const monthStart = startOfMonth(month);
   const gridStart = startOfWeek(monthStart);
-  const today = startOfDay(new Date());
+  const today = startOfDay(businessNow(timeZone));
 
   const days: Date[] = [];
   for (let i = 0; i < 42; i++) days.push(addDays(gridStart, i));
@@ -531,7 +527,7 @@ function DateTimePicker({
                     } ${!inMonth ? 'opacity-40' : ''}`}
                   >
                     <span>{format(d, 'd')}</span>
-                    {isToday(d) && (
+                    {isSameDay(d, today) && (
                       <span
                         className={`absolute inset-x-0 bottom-1.5 flex justify-center`}
                       >
@@ -559,13 +555,18 @@ function DateTimePicker({
                   : 'Select a date'}
               </span>
             </div>
+            {notice && (
+              <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+                {notice}
+              </div>
+            )}
             {!selectedDate ? (
               <div className="rounded-2xl bg-cream-100 p-5 text-sm text-ink-600">
                 Pick a date from the calendar to see available class times.
               </div>
             ) : slots.length === 0 ? (
               <div className="rounded-2xl bg-cream-100 p-5 text-sm text-ink-600">
-                The studio is fully booked or closed on this day. Try another date.
+                No class times are available on this day. Try another date.
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
