@@ -72,10 +72,11 @@ export default function AdminLogin() {
 
           <form onSubmit={submit} className="mt-8 space-y-4">
             <div>
-              <label className="label-field">
+              <label className="label-field" htmlFor="admin-email">
                 <Mail size={11} className="mb-0.5 mr-1 inline" /> Email
               </label>
               <input
+                id="admin-email"
                 required
                 type="email"
                 value={email}
@@ -85,10 +86,11 @@ export default function AdminLogin() {
               />
             </div>
             <div>
-              <label className="label-field">
+              <label className="label-field" htmlFor="admin-password">
                 <LockKeyhole size={11} className="mb-0.5 mr-1 inline" /> Password
               </label>
               <input
+                id="admin-password"
                 required
                 type="password"
                 value={password}
@@ -99,7 +101,7 @@ export default function AdminLogin() {
             </div>
 
             {error && (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+              <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
                 {error}
               </div>
             )}

@@ -12,7 +12,7 @@ import { useStudioSettings } from '../hooks/useStudioSettings';
 export default function PublicSite() {
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
-  const [servicesFailed, setServicesFailed] = useState(false);
+  const [servicesFailed, setServicesFailed] = useState<false | 'missing' | 'error'>(false);
   const [servicesReload, setServicesReload] = useState(0);
   const { settings, row: settingsRow, failed: settingsFailed, reload: reloadSettings } = useStudioSettings();
   const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export default function PublicSite() {
         .order('price', { ascending: true });
       if (cancelled) return;
       if (!error && data) setServices(data as Service[]);
-      if (error) setServicesFailed(true);
+      if (error) setServicesFailed(error.code === 'PGRST205' || error.code === '42P01' ? 'missing' : 'error');
       setLoadingServices(false);
     }
     load();
@@ -60,7 +60,11 @@ export default function PublicSite() {
             services={services}
             settings={settings}
             settingsRow={settingsRow}
-            loadError={servicesFailed || settingsFailed}
+            loadError={
+              servicesFailed === 'missing' || settingsFailed === 'missing'
+                ? 'missing'
+                : servicesFailed || settingsFailed
+            }
             onRetryLoad={() => {
               setServicesReload((n) => n + 1);
               reloadSettings();

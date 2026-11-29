@@ -46,8 +46,8 @@ type Props = {
   settings: BusinessSettings;
   /** The real business_settings row (null = none); its time_zone drives the booking clock. */
   settingsRow: BusinessSettings | null;
-  /** The public catalog/settings could not be loaded. */
-  loadError?: boolean;
+  /** The public catalog/settings could not be loaded; "missing" = no tables yet. */
+  loadError?: false | 'missing' | 'error';
   onRetryLoad?: () => void;
   preselectedServiceId: string | null;
   onConsumed: () => void;
@@ -95,7 +95,7 @@ export default function BookingSection({
 
   const [hours, setHours] = useState<BusinessHour[]>([]);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
-  const [scheduleFailed, setScheduleFailed] = useState(false);
+  const [scheduleFailed, setScheduleFailed] = useState<false | 'missing' | 'error'>(false);
   const [scheduleReload, setScheduleReload] = useState(0);
 
   const selectedService = useMemo(
@@ -123,7 +123,12 @@ export default function BookingSection({
       if (cancelled) return;
       if (hoursRes.data) setHours(hoursRes.data as BusinessHour[]);
       if (blockedRes.data) setBlocked(blockedRes.data as BlockedDate[]);
-      if (hoursRes.error || blockedRes.error) setScheduleFailed(true);
+      if (hoursRes.error || blockedRes.error) {
+        const missingTable = [hoursRes, blockedRes].some(
+          (r) => r.error?.code === 'PGRST205' || r.error?.code === '42P01',
+        );
+        setScheduleFailed(missingTable ? 'missing' : 'error');
+      }
     }
     load();
     return () => {
@@ -149,15 +154,16 @@ export default function BookingSection({
   // Shown instead of the class times when the business time zone can't be used.
   const slotsNotice: ReactNode = !timeZone ? (
     <BookingNotice
-      title="Online booking isn't set up yet."
+      title={settingsRow?.time_zone === undefined ? DATABASE_UPDATE_TITLE : "Online booking isn't set up yet."}
       detail={
         settingsRow?.time_zone === undefined
-          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          ? DATABASE_UPDATE_DETAIL
           : 'Site owner: choose your business time zone in the dashboard Settings.'
       }
     />
   ) : null;
-  const showLoadError = loadError || scheduleFailed;
+  const showLoadError =
+    loadError === 'missing' || scheduleFailed === 'missing' ? 'missing' : loadError || scheduleFailed;
 
   function reset() {
     setStep(1);
@@ -302,7 +308,13 @@ export default function BookingSection({
             <Stepper step={step} />
 
             <div className="mt-8">
-              {showLoadError && (
+              {showLoadError === 'missing' && (
+                <BookingNotice
+                  title="Online booking isn't set up yet."
+                  detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+                />
+              )}
+              {showLoadError === 'error' && (
                 <BookingNotice
                   title="We couldn't load the available times. Please try again."
                   onRetry={() => {
@@ -445,6 +457,11 @@ function ServicePicker({
   );
 }
 
+/* An existing database created with an earlier version of the guide's SQL. */
+const DATABASE_UPDATE_TITLE = 'Online booking needs a database update.';
+const DATABASE_UPDATE_DETAIL =
+  'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.';
+
 /* Setup or loading problem, shown where the class times (or the booking flow) would be. */
 function BookingNotice({
   title,
@@ -551,6 +568,7 @@ function DateTimePicker({
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setMonth(addMonths(month, -1))}
+                  aria-label="Previous month"
                   disabled={isSameMonth(month, today) || isBefore(month, today)}
                   className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 bg-white text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-30"
                 >
@@ -558,6 +576,7 @@ function DateTimePicker({
                 </button>
                 <button
                   onClick={() => setMonth(addMonths(month, 1))}
+                  aria-label="Next month"
                   className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 bg-white text-ink-700 transition-colors hover:bg-ink-50"
                 >
                   <ChevronRight size={16} />
@@ -622,7 +641,7 @@ function DateTimePicker({
               </span>
             </div>
             {notice && (
-              <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+              <div role="alert" className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
                 {notice}
               </div>
             )}
@@ -705,10 +724,11 @@ function DetailsForm({
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="label-field">
+            <label className="label-field" htmlFor="booking-name">
               <User size={11} className="mb-0.5 mr-1 inline" /> Full name
             </label>
             <input
+              id="booking-name"
               required
               type="text"
               value={form.full_name}
@@ -718,10 +738,11 @@ function DetailsForm({
             />
           </div>
           <div>
-            <label className="label-field">
+            <label className="label-field" htmlFor="booking-email">
               <Mail size={11} className="mb-0.5 mr-1 inline" /> Email
             </label>
             <input
+              id="booking-email"
               required
               type="email"
               value={form.email}
@@ -731,10 +752,11 @@ function DetailsForm({
             />
           </div>
           <div>
-            <label className="label-field">
+            <label className="label-field" htmlFor="booking-phone">
               <Phone size={11} className="mb-0.5 mr-1 inline" /> Phone
             </label>
             <input
+              id="booking-phone"
               required
               type="tel"
               value={form.phone}
@@ -744,8 +766,9 @@ function DetailsForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="label-field">Notes (optional)</label>
+            <label className="label-field" htmlFor="booking-notes">Notes (optional)</label>
             <textarea
+              id="booking-notes"
               rows={4}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -756,7 +779,7 @@ function DetailsForm({
         </div>
 
         {error && (
-          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+          <div role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
             {error}
           </div>
         )}
@@ -826,7 +849,7 @@ function SuccessScreen({
       <div className="relative bg-gradient-to-br from-plum-700 via-plum-800 to-ink-900 p-10 text-cream-50">
         <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-rose-300/30 blur-3xl" />
         <div className="absolute -left-12 bottom-0 h-44 w-44 rounded-full bg-gold-300/30 blur-3xl" />
-        <div className="relative">
+        <div role="status" className="relative">
           <div className="inline-flex items-center gap-2 rounded-full bg-cream-50/15 px-3 py-1 text-[11px] uppercase tracking-[0.32em]">
             <CheckCircle2 size={12} /> Reservation received
           </div>

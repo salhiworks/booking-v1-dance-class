@@ -14,6 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { resolveTimeZone } from '../lib/businessTime';
+import { useStudioSettings } from '../hooks/useStudioSettings';
 import Logo from '../components/public/Logo';
 
 type Props = {
@@ -32,6 +34,9 @@ const navItems = [
 
 export default function AdminLayout({ session, children }: Props) {
   const [open, setOpen] = useState(false);
+  // "Today" on the business's clock (device clock only while settings load or if the zone is invalid).
+  const { row: settingsRow, loading: settingsLoading, failed: settingsFailed } = useStudioSettings();
+  const timeZone = settingsLoading || settingsFailed ? null : resolveTimeZone(settingsRow);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -62,6 +67,7 @@ export default function AdminLayout({ session, children }: Props) {
               <button
                 className="rounded-full border border-ink-100 p-2 text-ink-700 lg:hidden"
                 onClick={() => setOpen(false)}
+                aria-label="Close menu"
               >
                 <X size={16} />
               </button>
@@ -127,6 +133,7 @@ export default function AdminLayout({ session, children }: Props) {
               <button
                 className="rounded-full border border-ink-200 bg-white p-2 text-ink-800 lg:hidden"
                 onClick={() => setOpen(true)}
+                aria-label="Open menu"
               >
                 <Menu size={16} />
               </button>
@@ -148,6 +155,7 @@ export default function AdminLayout({ session, children }: Props) {
                       weekday: 'long',
                       month: 'long',
                       day: 'numeric',
+                      timeZone: timeZone ?? undefined,
                     })}
                   </div>
                 </div>

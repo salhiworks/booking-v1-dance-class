@@ -44,6 +44,7 @@ export default function Navbar({ settings, onBook, onNavigate }: Props) {
           <button
             type="button"
             onClick={() => onNavigate('top')}
+            aria-label={settings.business_name}
             className="flex items-center gap-2.5 text-left"
           >
             <Logo />

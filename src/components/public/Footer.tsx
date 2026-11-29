@@ -63,12 +63,14 @@ export default function Footer({ settings }: Props) {
             <div className="mt-6 flex items-center gap-3">
               <a
                 href="#"
+                aria-label="Instagram"
                 className="grid h-10 w-10 place-items-center rounded-full border border-cream-100/20 transition-colors hover:bg-white/10"
               >
                 <Instagram size={16} />
               </a>
               <a
                 href="#"
+                aria-label="TikTok"
                 className="grid h-10 w-10 place-items-center rounded-full border border-cream-100/20 transition-colors hover:bg-white/10"
               >
                 <Music size={16} />

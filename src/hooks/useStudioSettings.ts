@@ -18,7 +18,7 @@ export function useStudioSettings() {
   const [loading, setLoading] = useState(true);
   // The real settings row (null = none) and whether loading it failed.
   const [row, setRow] = useState<BusinessSettings | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'missing' | 'error'>(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -33,14 +33,14 @@ export function useStudioSettings() {
           .limit(1)
           .maybeSingle();
         if (cancelled) return;
-        if (error) setFailed(true);
+        if (error) setFailed(error.code === 'PGRST205' || error.code === '42P01' ? 'missing' : 'error');
         else setRow((data as BusinessSettings | null) ?? null);
         if (!error && data) {
           setSettings({ ...fallback, ...data });
         }
       } catch {
         // keep fallback
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setFailed('error');
       } finally {
         if (!cancelled) setLoading(false);
       }
