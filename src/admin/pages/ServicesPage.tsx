@@ -179,6 +179,7 @@ export default function ServicesPage() {
               </div>
               <button
                 onClick={() => setDraft(null)}
+                aria-label="Close"
                 className="rounded-full border border-ink-200 p-2 text-ink-700 hover:bg-ink-50"
               >
                 <X size={14} />
@@ -187,8 +188,9 @@ export default function ServicesPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="label-field">Class name</label>
+                <label className="label-field" htmlFor="service-name">Class name</label>
                 <input
+                  id="service-name"
                   className="input-field"
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -196,8 +198,9 @@ export default function ServicesPage() {
                 />
               </div>
               <div>
-                <label className="label-field">Description</label>
+                <label className="label-field" htmlFor="service-description">Description</label>
                 <textarea
+                  id="service-description"
                   rows={4}
                   className="input-field min-h-[120px] resize-y"
                   value={draft.description}
@@ -207,8 +210,9 @@ export default function ServicesPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label-field">Duration (minutes)</label>
+                  <label className="label-field" htmlFor="service-duration">Duration (minutes)</label>
                   <input
+                    id="service-duration"
                     type="number"
                     min={5}
                     step={5}
@@ -220,8 +224,9 @@ export default function ServicesPage() {
                   />
                 </div>
                 <div>
-                  <label className="label-field">Price (USD)</label>
+                  <label className="label-field" htmlFor="service-price">Price (USD)</label>
                   <input
+                    id="service-price"
                     type="number"
                     min={0}
                     step={1}

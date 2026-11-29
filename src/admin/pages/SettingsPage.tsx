@@ -32,7 +32,7 @@ export default function SettingsPage() {
   const [existingId, setExistingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
   // The saved time zone (not the unsaved select value) drives the reminder; no row = the default.
   const [savedZone, setSavedZone] = useState<string | null>(null);
   const [tzReminderDismissed, setTzReminderDismissed] = useState(() => {
@@ -114,9 +114,9 @@ export default function SettingsPage() {
         if (data) setExistingId(data.id as string);
       }
       setSavedZone(payload.time_zone);
-      setFeedback('Studio settings saved.');
+      setFeedback({ text: 'Studio settings saved.', error: false });
     } catch (err: any) {
-      setFeedback(err?.message ?? 'Save failed.');
+      setFeedback({ text: err?.message ?? 'Save failed.', error: true });
     } finally {
       setSaving(false);
       setTimeout(() => setFeedback(null), 2500);
@@ -137,8 +137,11 @@ export default function SettingsPage() {
       />
 
       {feedback && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          {feedback}
+        <div
+          role={feedback.error ? 'alert' : 'status'}
+          className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+        >
+          {feedback.text}
         </div>
       )}
 
@@ -152,8 +155,9 @@ export default function SettingsPage() {
 
           <div className="mt-6 space-y-4">
             <div>
-              <label className="label-field">Studio name</label>
+              <label className="label-field" htmlFor="settings-name">Studio name</label>
               <input
+                id="settings-name"
                 className="input-field"
                 value={draft.business_name}
                 onChange={(e) => setDraft({ ...draft, business_name: e.target.value })}
@@ -163,8 +167,9 @@ export default function SettingsPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="label-field">Studio email</label>
+                <label className="label-field" htmlFor="settings-email">Studio email</label>
                 <input
+                  id="settings-email"
                   type="email"
                   className="input-field"
                   value={draft.business_email}
@@ -174,8 +179,9 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="label-field">Studio phone</label>
+                <label className="label-field" htmlFor="settings-phone">Studio phone</label>
                 <input
+                  id="settings-phone"
                   className="input-field"
                   value={draft.business_phone}
                   onChange={(e) => setDraft({ ...draft, business_phone: e.target.value })}
@@ -185,8 +191,9 @@ export default function SettingsPage() {
               </div>
             </div>
             <div>
-              <label className="label-field">Studio address</label>
+              <label className="label-field" htmlFor="settings-address">Studio address</label>
               <textarea
+                id="settings-address"
                 rows={2}
                 className="input-field min-h-[80px]"
                 value={draft.business_address}
@@ -207,8 +214,9 @@ export default function SettingsPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="label-field">Slot interval (minutes)</label>
+              <label className="label-field" htmlFor="settings-slot-interval">Slot interval (minutes)</label>
               <input
+                id="settings-slot-interval"
                 type="number"
                 min={5}
                 step={5}
@@ -224,8 +232,9 @@ export default function SettingsPage() {
               </p>
             </div>
             <div>
-              <label className="label-field">Booking notice (hours)</label>
+              <label className="label-field" htmlFor="settings-booking-notice">Booking notice (hours)</label>
               <input
+                id="settings-booking-notice"
                 type="number"
                 min={0}
                 step={1}
@@ -241,8 +250,9 @@ export default function SettingsPage() {
               </p>
             </div>
             <div>
-              <label className="label-field">Time Zone</label>
+              <label className="label-field" htmlFor="settings-time-zone">Time Zone</label>
               <select
+                id="settings-time-zone"
                 className="input-field"
                 value={draft.time_zone}
                 onChange={(e) => setDraft({ ...draft, time_zone: e.target.value })}

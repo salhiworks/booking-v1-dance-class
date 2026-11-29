@@ -218,6 +218,7 @@ export default function Appointments() {
               </div>
               <button
                 onClick={() => setActive(null)}
+                aria-label="Close"
                 className="rounded-full border border-ink-200 p-2 text-ink-700 hover:bg-ink-50"
               >
                 <X size={14} />

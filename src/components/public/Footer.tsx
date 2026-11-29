@@ -5,7 +5,14 @@ import Logo from './Logo';
 
 type Props = { settings: BusinessSettings };
 
+// Social profiles: fill in a real URL to show an icon (entries without one stay hidden).
+const SOCIAL_LINKS = [
+  { label: 'Instagram', href: '', icon: Instagram },
+  { label: 'TikTok', href: '', icon: Music },
+];
+
 export default function Footer({ settings }: Props) {
+  const socialLinks = SOCIAL_LINKS.filter((s) => s.href);
   return (
     <footer className="relative mt-24 overflow-hidden bg-gradient-to-br from-ink-900 via-plum-900 to-ink-900 text-cream-100">
       <div
@@ -60,22 +67,20 @@ export default function Footer({ settings }: Props) {
               <MapPin size={16} className="mt-1 text-rose-300" />
               <span>{settings.business_address}</span>
             </div>
-            <div className="mt-6 flex items-center gap-3">
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="grid h-10 w-10 place-items-center rounded-full border border-cream-100/20 transition-colors hover:bg-white/10"
-              >
-                <Instagram size={16} />
-              </a>
-              <a
-                href="#"
-                aria-label="TikTok"
-                className="grid h-10 w-10 place-items-center rounded-full border border-cream-100/20 transition-colors hover:bg-white/10"
-              >
-                <Music size={16} />
-              </a>
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="mt-6 flex items-center gap-3">
+                {socialLinks.map(({ label, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-cream-100/20 transition-colors hover:bg-white/10"
+                  >
+                    <Icon size={16} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-4">

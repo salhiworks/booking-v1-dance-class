@@ -69,8 +69,9 @@ export default function BlockedDatesPage() {
             </div>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="label-field">Date</label>
+                <label className="label-field" htmlFor="blocked-date">Date</label>
                 <input
+                  id="blocked-date"
                   required
                   type="date"
                   className="input-field"
@@ -79,8 +80,9 @@ export default function BlockedDatesPage() {
                 />
               </div>
               <div>
-                <label className="label-field">Reason (optional)</label>
+                <label className="label-field" htmlFor="blocked-reason">Reason (optional)</label>
                 <input
+                  id="blocked-reason"
                   type="text"
                   className="input-field"
                   value={reason}

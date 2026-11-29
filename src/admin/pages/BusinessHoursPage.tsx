@@ -123,14 +123,19 @@ export default function BusinessHoursPage() {
                   </div>
                 </div>
                 <div className="col-span-12 flex items-center gap-2 sm:col-span-3">
-                  <Switch on={!!row.is_open} onChange={(on) => update(idx, { is_open: on })} />
+                  <Switch
+                    on={!!row.is_open}
+                    onChange={(on) => update(idx, { is_open: on })}
+                    label={`Open on ${weekdayLabels[row.weekday!]}`}
+                  />
                   <span className="text-sm text-ink-700">
                     {row.is_open ? 'Studio is open' : 'Studio is closed'}
                   </span>
                 </div>
                 <div className="col-span-6 sm:col-span-3">
-                  <label className="label-field">Opens</label>
+                  <label className="label-field" htmlFor={`hours-${row.weekday}-opens`}>Opens</label>
                   <input
+                    id={`hours-${row.weekday}-opens`}
                     type="time"
                     disabled={!row.is_open}
                     className="input-field disabled:bg-cream-100 disabled:text-ink-400"
@@ -139,8 +144,9 @@ export default function BusinessHoursPage() {
                   />
                 </div>
                 <div className="col-span-6 sm:col-span-3">
-                  <label className="label-field">Closes</label>
+                  <label className="label-field" htmlFor={`hours-${row.weekday}-closes`}>Closes</label>
                   <input
+                    id={`hours-${row.weekday}-closes`}
                     type="time"
                     disabled={!row.is_open}
                     className="input-field disabled:bg-cream-100 disabled:text-ink-400"
@@ -155,10 +161,21 @@ export default function BusinessHoursPage() {
   );
 }
 
-function Switch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+function Switch({
+  on,
+  onChange,
+  label,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
       onClick={() => onChange(!on)}
       className={`relative h-6 w-11 rounded-full transition-colors ${
         on ? 'bg-ink-900' : 'bg-ink-200'
