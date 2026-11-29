@@ -793,7 +793,7 @@ function DetailsForm({
             Back
           </button>
           <button type="submit" disabled={submitting} className="btn-primary !px-7">
-            {submitting ? 'Reserving…' : 'Confirm reservation'}
+            {submitting ? 'Sending request…' : 'Request reservation'}
             {!submitting && <ArrowRight size={16} />}
           </button>
         </div>
@@ -820,7 +820,7 @@ function DetailsForm({
         </div>
 
         <div className="mt-6 rounded-xl bg-white/10 p-4 text-xs text-cream-100/85">
-          You'll get a confirmation email from our team. Payment is settled at the
+          Our team will contact you to confirm your spot. Payment is settled at the
           studio before your first class.
         </div>
       </aside>
@@ -857,8 +857,8 @@ function SuccessScreen({
             See you on the floor, {confirmation.fullName.split(' ')[0]}.
           </h3>
           <p className="mt-3 max-w-xl text-cream-100/85 [overflow-wrap:anywhere]">
-            Your spot is pending confirmation from our front desk. We'll send a final
-            confirmation to {confirmation.email} within a few hours.
+            Your spot is pending confirmation from our front desk. We'll contact you at{' '}
+            {confirmation.email} to confirm it.
           </p>
         </div>
       </div>
