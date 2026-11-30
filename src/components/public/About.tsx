@@ -14,8 +14,8 @@ const principles = [
   },
   {
     icon: Award,
-    title: 'Resident instructors',
-    body: 'Each session is led by a working choreographer with a decade or more of studio experience.',
+    title: 'Clear instruction',
+    body: 'Each session is led by an instructor who breaks every combination into steps you can follow.',
   },
   {
     icon: Users,
@@ -77,7 +77,7 @@ export default function About({ settings }: Props) {
               and a stage that feels like home.
             </h2>
             <p className="mt-6 text-lg text-ink-600">
-              {settings.business_name} is a 4,800 sq. ft. studio set in the heart of the city —
+              {settings.business_name} is a bright studio set in the heart of the city —
               sprung wood floors, a mirrored wall, and tall windows letting in golden hour
               every evening. We teach beginners, return-to-movement adults, and dancers
               preparing for their next milestone.
@@ -102,23 +102,23 @@ export default function About({ settings }: Props) {
 
             <div className="mt-10 flex flex-wrap items-center gap-6 text-sm text-ink-600">
               <div>
-                <div className="font-display text-3xl text-ink-900">12</div>
+                <div className="font-display text-3xl text-ink-900">Online</div>
                 <div className="text-xs uppercase tracking-[0.2em] text-ink-500">
-                  Disciplines
+                  Booking
                 </div>
               </div>
               <div className="h-10 w-px bg-ink-200" />
               <div>
-                <div className="font-display text-3xl text-ink-900">1,400+</div>
+                <div className="font-display text-3xl text-ink-900">All</div>
                 <div className="text-xs uppercase tracking-[0.2em] text-ink-500">
-                  Students taught
+                  Levels welcome
                 </div>
               </div>
               <div className="h-10 w-px bg-ink-200" />
               <div>
-                <div className="font-display text-3xl text-ink-900">11 yrs</div>
+                <div className="font-display text-3xl text-ink-900">Sundays</div>
                 <div className="text-xs uppercase tracking-[0.2em] text-ink-500">
-                  In residence
+                  Open studio
                 </div>
               </div>
             </div>

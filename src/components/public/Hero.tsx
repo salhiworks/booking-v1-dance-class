@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { BusinessSettings } from '../../lib/types';
 import { studioImages } from '../../lib/imagery';
 
@@ -24,7 +24,7 @@ export default function Hero({ settings, onBook }: Props) {
             <div className="flex items-center gap-3 animate-fade-in">
               <span className="eyebrow">
                 <Sparkles size={12} className="text-plum-600" />
-                Established 2014 · {new Date().getFullYear() - 2014} seasons of movement
+                Contemporary dance studio · Classes for every level
               </span>
             </div>
 
@@ -83,16 +83,14 @@ export default function Hero({ settings, onBook }: Props) {
                   ))}
                 </div>
                 <span className="text-ink-700">
-                  <span className="font-semibold text-ink-900">1,400+</span> dancers trained
+                  <span className="font-semibold text-ink-900">All levels</span> welcome
                 </span>
               </div>
               <div className="hidden h-6 w-px bg-ink-200 sm:block" />
               <div className="flex items-center gap-1.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={14} className="fill-gold-300 text-gold-400" />
-                ))}
+                <Sparkles size={14} className="text-gold-400" />
                 <span className="ml-1.5 text-ink-700">
-                  <span className="font-semibold text-ink-900">4.9</span> on Google · 312 reviews
+                  <span className="font-semibold text-ink-900">Book online</span> · pick a class and time
                 </span>
               </div>
             </div>
@@ -111,8 +109,8 @@ export default function Hero({ settings, onBook }: Props) {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-900/40 via-transparent" />
                 <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 rounded-2xl border border-white/40 bg-white/20 p-3 text-cream-50 backdrop-blur-xl">
                   <div>
-                    <div className="text-[10px] uppercase tracking-[0.32em] text-cream-100/80">Next class</div>
-                    <div className="mt-0.5 text-sm font-medium">Contemporary · Tonight, 7:30 PM</div>
+                    <div className="text-[10px] uppercase tracking-[0.32em] text-cream-100/80">Next step</div>
+                    <div className="mt-0.5 text-sm font-medium">Pick a class and a time</div>
                   </div>
                   <button
                     onClick={onBook}
@@ -129,15 +127,15 @@ export default function Hero({ settings, onBook }: Props) {
                     <Sparkles size={14} />
                   </span>
                   <div>
-                    <div className="text-[10px] uppercase tracking-[0.28em] text-ink-500">Trial offer</div>
-                    <div className="font-medium text-ink-900">First class on us</div>
+                    <div className="text-[10px] uppercase tracking-[0.28em] text-ink-500">Getting started</div>
+                    <div className="font-medium text-ink-900">Book your first class</div>
                   </div>
                 </div>
               </div>
 
               <div className="absolute -right-4 bottom-20 hidden rotate-3 rounded-2xl border border-ink-900/10 bg-white px-4 py-3 shadow-lift sm:block animate-float-slow" style={{ animationDelay: '600ms' }}>
-                <div className="text-[10px] uppercase tracking-[0.28em] text-ink-500">Resident instructors</div>
-                <div className="font-display text-lg text-ink-900">12 disciplines</div>
+                <div className="text-[10px] uppercase tracking-[0.28em] text-ink-500">Class styles</div>
+                <div className="font-display text-lg text-ink-900">Find your style</div>
               </div>
             </div>
           </div>
