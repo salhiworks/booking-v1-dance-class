@@ -23,8 +23,8 @@ export const studioImages = {
   ribbon: [
     'https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?auto=format&fit=crop&w=900&q=80',
     'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1521120098171-bf3fe98efe2f?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1546464677-c25cd52e470a?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?auto=format&fit=crop&w=900&q=80',
     'https://images.unsplash.com/photo-1518609571773-39b7d303a87b?auto=format&fit=crop&w=900&q=80',
   ],
 };
@@ -61,8 +61,8 @@ const serviceImageMap: { match: RegExp; image: string; alt: string }[] = [
   {
     match: /private|one[- ]?on[- ]?one|1[- ]?on[- ]?1|solo/i,
     image:
-      'https://images.unsplash.com/photo-1546464677-c25cd52e470a?auto=format&fit=crop&w=1200&q=80',
-    alt: 'A focused private dance lesson inside a quiet studio.',
+      'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80',
+    alt: 'A solo dancer mid-move against a plain studio backdrop.',
   },
   {
     match: /wedding|first[- ]?dance|couple/i,
@@ -73,8 +73,8 @@ const serviceImageMap: { match: RegExp; image: string; alt: string }[] = [
   {
     match: /jazz/i,
     image:
-      'https://images.unsplash.com/photo-1521120098171-bf3fe98efe2f?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Dancer holding a refined jazz line in a sunlit studio.',
+      'https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?auto=format&fit=crop&w=1200&q=80',
+    alt: 'A dancer performing on stage under red lights.',
   },
   {
     match: /latin|salsa|bachata|tango/i,
