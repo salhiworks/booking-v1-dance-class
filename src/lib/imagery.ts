@@ -9,13 +9,13 @@ export const studioImages = {
   heroAlt:
     'A dancer in a sunlit studio captured mid-motion in front of a long mirrored wall.',
   about:
-    'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1600&q=80',
+    'https://images.unsplash.com/photo-1522642888367-8d98750c243c?auto=format&fit=crop&w=1600&q=80',
   aboutAlt:
-    'Two dancers rehearsing choreography in a warm, naturally-lit studio space.',
+    'Four dancers moving through the same choreography in a black-and-white rehearsal shot.',
   aboutDetail:
     'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=1200&q=80',
   aboutDetailAlt:
-    'Close detail of dance shoes resting on a polished wooden studio floor.',
+    'A dancer in wide-leg trousers mid-pose, arms outstretched, under soft stage light.',
   bookingAccent:
     'https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?auto=format&fit=crop&w=1200&q=80',
   bookingAccentAlt:
@@ -25,7 +25,7 @@ export const studioImages = {
     'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=900&q=80',
     'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?auto=format&fit=crop&w=900&q=80',
     'https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1518609571773-39b7d303a87b?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1775469727319-4619fc2c5e58?auto=format&fit=crop&w=900&q=80',
   ],
 };
 
@@ -37,8 +37,8 @@ const serviceImageMap: { match: RegExp; image: string; alt: string }[] = [
   {
     match: /beginner|foundation|intro/i,
     image:
-      'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80',
-    alt: 'An instructor leading a welcoming beginner-friendly studio class.',
+      'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=80',
+    alt: 'A large group of people dancing together across a warmly lit floor.',
   },
   {
     match: /hip[- ]?hop|street|urban/i,
@@ -67,8 +67,8 @@ const serviceImageMap: { match: RegExp; image: string; alt: string }[] = [
   {
     match: /wedding|first[- ]?dance|couple/i,
     image:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80',
-    alt: 'A couple practicing their first dance choreography together.',
+      'https://images.unsplash.com/photo-1498761560229-39e74b243558?auto=format&fit=crop&w=1200&q=80',
+    alt: 'A couple in a close dance hold, hands joined.',
   },
   {
     match: /jazz/i,
@@ -86,8 +86,8 @@ const serviceImageMap: { match: RegExp; image: string; alt: string }[] = [
 
 const fallbackServiceImage = {
   image:
-    'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80',
-  alt: 'A polished dance studio with natural light and a mirrored wall.',
+    'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=80',
+  alt: 'A large group of people dancing together across a warmly lit floor.',
 };
 
 export function getServiceImage(name: string): { image: string; alt: string } {
